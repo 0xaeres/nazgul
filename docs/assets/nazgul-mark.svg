@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title description">
+  <title id="title">Nazgul Wraithring</title>
+  <desc id="description">A faceted dark core with a spectral green signal, enclosed by a targeting orbit.</desc>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2A323F" stroke-width="1"/>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#33E6AE" stroke-width="2" stroke-dasharray="2.5 6.5" transform="rotate(-90 60 60)"/>
+  <g stroke="#4E5A6B" stroke-width="1.6" stroke-linecap="round">
+    <line x1="60" y1="2" x2="60" y2="7"/>
+    <line x1="118" y1="60" x2="113" y2="60"/>
+    <line x1="2" y1="60" x2="7" y2="60"/>
+    <line x1="60" y1="118" x2="60" y2="113"/>
+  </g>
+  <polygon points="60,28 89,60 60,92 31,60" fill="#0E1116" stroke="#C7CDD4" stroke-width="2.2" stroke-linejoin="round"/>
+  <g stroke="#33E6AE" stroke-width="1" fill="none" opacity=".5">
+    <path d="M60 42 72 60 60 78"/>
+    <path d="M60 42 48 60 60 78"/>
+  </g>
+  <rect x="57.6" y="36" width="4.8" height="48" rx="2.4" fill="#33E6AE" opacity=".22"/>
+  <rect x="58.8" y="37" width="2.4" height="46" rx="1.2" fill="#5FF0C4"/>
+  <circle cx="60" cy="60" r="7.5" fill="#0E1116" stroke="#33E6AE" stroke-width="1.8"/>
+</svg>
