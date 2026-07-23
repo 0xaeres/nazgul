@@ -10,6 +10,7 @@ the same parsing code tests exercise is what runs on real output.
 from __future__ import annotations
 
 import json
+import os
 import socket
 import subprocess
 import time
@@ -17,6 +18,37 @@ from pathlib import Path
 from typing import Any
 
 from nazgul.schemas import ToolAction
+
+#: Mythril runs in its own Python 3.12 venv (its deps don't build on 3.14).
+#: nazgul only shells out to it, so the interpreter mismatch is irrelevant.
+_DEFAULT_MYTH = Path(__file__).resolve().parents[4] / ".venv-mythril" / "bin" / "myth"
+
+
+def mythril_provider(action: ToolAction, secrets: dict[str, str]) -> Any:
+    """Run `myth analyze <source> -o json` and return parsed JSON.
+
+    Mythril exits non-zero when it finds issues; the JSON report is on stdout.
+    Binary resolved from $NAZGUL_MYTH or the isolated .venv-mythril.
+    Expects `action.options["source_path"]` (+ optional `solc_version`).
+    """
+    src = action.options.get("source_path")
+    if not src:
+        raise ValueError("mythril_provider requires options.source_path")
+    myth = os.environ.get("NAZGUL_MYTH") or str(_DEFAULT_MYTH)
+    solc_version = action.options.get("solc_version", "0.8.20")
+
+    proc = subprocess.run(
+        [myth, "analyze", src, "-o", "json", "--solv", solc_version],
+        capture_output=True, text=True, timeout=600,
+    )
+    out = (proc.stdout or "").strip()
+    if not out:
+        raise RuntimeError(
+            f"mythril produced no JSON (exit {proc.returncode}): {(proc.stderr or '')[:400]}"
+        )
+    # Mythril prints only JSON to stdout, but be defensive about leading noise.
+    brace = out.find("{")
+    return json.loads(out[brace:] if brace > 0 else out)
 
 
 def slither_provider(action: ToolAction, secrets: dict[str, str]) -> Any:

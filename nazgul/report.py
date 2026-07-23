@@ -49,6 +49,7 @@ class Finding(BaseModel):
     evidence: list[str] = Field(default_factory=list)   # descriptors/ids, not raw content
     remediation: str = ""
     reasoning: str = ""
+    sources: list[str] = Field(default_factory=list)    # tools that flagged this class
 
 
 def assemble_finding(
@@ -57,6 +58,7 @@ def assemble_finding(
     judgment: Judgment,
     affected_assets: list[str],
     severity: str = "high",
+    sources: list[str] | None = None,
 ) -> Finding:
     return Finding(
         finding_id=finding_id,
@@ -69,6 +71,7 @@ def assemble_finding(
         evidence=list(judgment.supporting),
         remediation=_REMEDIATION.get(vuln_class.lower(), ""),
         reasoning=judgment.reasoning,
+        sources=list(sources or []),
     )
 
 
@@ -83,6 +86,7 @@ def render_technical(findings: list[Finding]) -> str:
             f"## {f.finding_id}: {f.title}",
             f"- Status: {f.status} (confidence {f.confidence:.2f})",
             f"- Class: {f.vulnerability_class} | Severity: {f.severity}",
+            f"- Detected by: {', '.join(f.sources) or 'n/a'}",
             f"- Affected: {', '.join(f.affected_assets) or 'n/a'}",
             f"- Evidence: {', '.join(f.evidence) or 'n/a'}",
             f"- Root cause: {f.reasoning or 'n/a'}",

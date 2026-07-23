@@ -86,8 +86,32 @@ DETECTOR_CLASS: dict[str, str] = {
 
 SEV_RANK = {"high": 3, "medium": 2, "low": 1, "info": 0}
 
+# Mythril reports SWC ids; map them to the same vulnerability classes so a
+# second tool's findings correlate with Slither's rather than living in a
+# parallel namespace.
+SWC_CLASS: dict[str, str] = {
+    "101": "arithmetic",            # integer overflow/underflow
+    "104": "unchecked-call",        # unchecked call return value
+    "105": "access-control",        # unprotected ether withdrawal
+    "106": "access-control",        # unprotected SELFDESTRUCT
+    "107": "reentrancy",
+    "112": "delegatecall",          # delegatecall to untrusted callee
+    "115": "access-control",        # tx.origin authorization
+    "116": "weak-time",             # block values as a proxy for time
+    "120": "bad-randomness",        # weak sources of randomness
+    "124": "storage-corruption",    # write to arbitrary storage
+    "127": "storage-corruption",    # arbitrary jump / function type
+}
+
 
 def detector_class(detector: str) -> str:
-    if detector in DETECTOR_CLASS:
-        return DETECTOR_CLASS[detector]
-    return detector.split("-")[0] if detector else "unknown"
+    """Map a tool's detector id to a vulnerability class. Handles both Slither
+    detector names (`reentrancy-eth`) and Mythril SWC ids (`swc-107`)."""
+    if not detector:
+        return "unknown"
+    d = detector.lower()
+    if d in DETECTOR_CLASS:
+        return DETECTOR_CLASS[d]
+    if d.startswith("swc-"):
+        return SWC_CLASS.get(d[4:], "unknown")
+    return d.split("-")[0]

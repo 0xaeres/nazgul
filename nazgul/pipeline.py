@@ -33,7 +33,7 @@ from .schemas import (
 from .state.event_log import EventLog
 from .evm_taxonomy import SEV_RANK as _SEV_RANK
 from .evm_taxonomy import detector_class
-from .tools.adapters.evm.adapters import EvmSimAdapter, RawProvider, SlitherAdapter
+from .tools.adapters.evm.adapters import EvmSimAdapter, MythrilAdapter, RawProvider, SlitherAdapter
 
 
 @dataclass

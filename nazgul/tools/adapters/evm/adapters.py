@@ -13,7 +13,7 @@ from typing import Any, Callable
 
 from nazgul.schemas import ToolAction
 
-from .normalize import measure_balance_deltas, parse_slither
+from .normalize import measure_balance_deltas, parse_mythril, parse_slither
 from .schemas import EvmEvidence, ExecutionMode
 
 RawProvider = Callable[[ToolAction, dict[str, str]], Any]
@@ -41,6 +41,25 @@ class SlitherAdapter:
         findings = parse_slither(self._raw(action, secrets))
         return {
             "tool": "slither",
+            "profile": action.profile,
+            "finding_count": len(findings),
+            "findings": [f.model_dump() for f in findings],
+        }
+
+
+class MythrilAdapter:
+    """Symbolic execution. Real: `myth analyze <target> -o json`. Here: canned
+    JSON. Complements Slither's pattern-matching with concrete-path analysis."""
+
+    name = "mythril"
+
+    def __init__(self, raw_provider: RawProvider | None = None):
+        self._raw = raw_provider or _unwired("myth")
+
+    def run(self, action: ToolAction, secrets: dict[str, str]) -> dict[str, Any]:
+        findings = parse_mythril(self._raw(action, secrets))
+        return {
+            "tool": "mythril",
             "profile": action.profile,
             "finding_count": len(findings),
             "findings": [f.model_dump() for f in findings],

@@ -48,6 +48,32 @@ def parse_slither(raw: str | dict[str, Any]) -> list[EvmFinding]:
     return findings
 
 
+def parse_mythril(raw: str | dict[str, Any]) -> list[EvmFinding]:
+    """Parse Mythril JSON (`myth analyze <src> -o json`) into typed findings.
+
+    Detector is the SWC id (`swc-107`) so it maps to the shared vuln taxonomy
+    exactly like a Slither detector name does.
+    """
+    data = json.loads(raw) if isinstance(raw, str) else raw
+    issues = data.get("issues", []) if isinstance(data, dict) else []
+
+    findings: list[EvmFinding] = []
+    for i, issue in enumerate(issues):
+        swc = str(issue.get("swc-id", "")).strip()
+        lineno = issue.get("lineno")
+        findings.append(EvmFinding(
+            finding_id=f"MYTH-{i + 1}",
+            detector=f"swc-{swc}" if swc else "swc-unknown",
+            severity=str(issue.get("severity", "")).lower() or "info",
+            confidence="high",   # a Mythril issue is a concrete symbolic-execution path
+            contract=issue.get("contract"),
+            function=issue.get("function"),
+            lines=[lineno] if isinstance(lineno, int) else [],
+            description=str(issue.get("description", ""))[:500],
+        ))
+    return findings
+
+
 def measure_balance_deltas(pre: dict[str, int], post: dict[str, int]) -> list[BalanceDelta]:
     """Measured impact (INV-24): post - pre per address across a fork run."""
     addresses = sorted(set(pre) | set(post))
