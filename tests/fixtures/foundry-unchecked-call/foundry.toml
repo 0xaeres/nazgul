@@ -1,0 +1,5 @@
+[profile.default]
+src = "src"
+script = "script"
+out = "out-build"
+fs_permissions = [{ access = "read-write", path = "./artifacts" }]

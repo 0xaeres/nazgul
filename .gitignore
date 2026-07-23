@@ -1,0 +1,14 @@
+.DS_Store
+.pytest_cache/
+.venv/
+.venv-mythril/
+__pycache__/
+*.py[cod]
+*.db
+
+# Foundry / Anvil generated output in test fixtures
+tests/fixtures/foundry*/artifacts/*.json
+tests/fixtures/foundry*/broadcast/
+tests/fixtures/foundry*/cache/
+tests/fixtures/foundry*/out-build/
+!tests/fixtures/foundry*/artifacts/.gitkeep
